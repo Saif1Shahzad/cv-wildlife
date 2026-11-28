@@ -1,0 +1,5 @@
+# HUMAN fills this after `python -m src.baseline.derive_confusions`.
+# One entry per confused species pair; cite the field-guide/ecology source in the report.
+# Example shape (do NOT ship invented facts):
+#   - {a: "Species A", b: "Species B", cue: "<distinguishing feature from a cited source>"}
+pairs: []

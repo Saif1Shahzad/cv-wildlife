@@ -1,0 +1,5 @@
+vlm: {backend: qwen2_5_vl, model_id: Qwen/Qwen2.5-VL-7B-Instruct, load_4bit: true,
+      dev_model_id: Qwen/Qwen2.5-VL-3B-Instruct, max_new_tokens: 12, do_sample: false,
+      min_pixels: 200704, max_pixels: 313600}   # tune after measuring VRAM/latency
+sampling: {n_frames: 10, resize_long_side: 512}   # paper: 768; document deviation if 512
+prompts: [base, p1, p2]

@@ -1,0 +1,7 @@
+detector: {backend: megadetector, fallback: owlv2, owlv2_id: google/owlv2-base-patch16-ensemble,
+           conf_tau: null,            # set by tune_tau on DEV (written back by the script)
+           conf_low: null, tiles: 2}
+enhance: {clahe: true, clip_limit: 2.0, tile_grid: 8}
+tracker: {iou_thresh: 0.3, max_age: 2, min_hits: 2}
+crops: {top_k: 4, pad_frac: 0.15, max_side: 448}
+variants: [I1, I2, I3, I4, I5]       # see ablation ladder

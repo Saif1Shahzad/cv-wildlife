@@ -1,0 +1,15 @@
+seed: 1337
+data_root_env: DATA_ROOT          # default ./data
+hf_annotation_repos: [facebook/SA-FARI, ml-resources/SA-FARI]
+annotation_file: annotation/sa_fari_test_ext.json
+gcs_bucket: cxl-public-camera-trap
+gcs_prefix_frames: sa_fari/sa_fari_test/JPEGImages_6fps
+gcs_prefix_videos: sa_fari/sa_fari_test/videos
+n_species: 20
+dev_site_fraction: 0.25
+sizes: {dev_animal: 60, eval_animal: 200, dev_empty: 20, eval_empty: 60, stress_per_degradation: 50}
+frame_stream: {fps: 3, max_side: 768, jpeg_quality: 90}
+night: {saturation_threshold: 0.08}
+challenging: {iou_threshold: 0.7, min_occlusions: 2}
+size_percentiles: {small: 25, large: 75}
+degradations: [low_light, motion_blur, low_res]
