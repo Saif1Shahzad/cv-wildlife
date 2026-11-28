@@ -38,23 +38,35 @@ def _(mo):
 @app.cell
 def _(mo):
     step = mo.ui.dropdown(["fetch_annotations", "build_manifest", "fetch_frames", "make_empties",
-                           "make_stress", "pack_eval"], value="fetch_annotations", label="step")
+                           "review_empties", "make_stress", "pack_eval", "sync_hf_push"],
+                          value="fetch_annotations", label="step")
+    reject = mo.ui.text_area(label="review_empties: clip IDs to REJECT (one per line; empty = approve all)", rows=4)
+    repo = mo.ui.text(label="sync_hf_push: HF repo (user/name)")
     limit = mo.ui.number(0, 500, value=0, label="--limit (0 = none)")
     smoke = mo.ui.checkbox(False, label="--smoke (fabricated fixture, no network)")
     btn = mo.ui.run_button(label="Run step")
-    mo.hstack([step, limit, smoke, btn])
-    return btn, limit, smoke, step
+    mo.vstack([mo.hstack([step, limit, smoke, btn]), reject, repo])
+    return btn, limit, repo, reject, smoke, step
 
 
 @app.cell
-def _(btn, limit, mo, run_cli, smoke, step):
+def _(btn, data_root, limit, mo, reject, repo, run_cli, smoke, step):
     mo.stop(not btn.value, mo.md("_press **Run step**_"))
     import importlib
-    mod = importlib.import_module(f"src.data.{step.value}")
-    argv = ["--config", "configs/data.yaml"] if step.value != "pack_eval" else []
-    if smoke.value:
+    if step.value == "review_empties":
+        mod = importlib.import_module("scripts.review_empties")
+        _f = data_root() / "reject_ids.txt"
+        _f.write_text(reject.value or "")
+        argv = ["--reject-file", str(_f)]
+    elif step.value == "sync_hf_push":
+        mod = importlib.import_module("scripts.sync_hf")
+        argv = ["push", "--repo", repo.value]
+    else:
+        mod = importlib.import_module(f"src.data.{step.value}")
+        argv = ["--config", "configs/data.yaml"] if step.value != "pack_eval" else []
+    if smoke.value and step.value != "sync_hf_push":
         argv.append("--smoke")
-    if limit.value:
+    if limit.value and step.value not in ("sync_hf_push", "review_empties"):
         argv += ["--limit", str(int(limit.value))]
     out = run_cli(mod.main, argv)
     mo.md(f"```\n{out}\n```")
@@ -67,6 +79,8 @@ def _(btn, data_root, mo):
     _m = data_root() / "manifest.csv"
     if _m.exists():
         import pandas as pd
+import utils.transport
+import utils.session
         _df = pd.read_csv(_m)
         view = mo.vstack([mo.md(f"**manifest.csv** — {len(_df)} clips"), mo.ui.table(_df.head(200), page_size=10)])
         _imgs = sorted((data_root() / "review").glob("empties_contact_sheet_*.jpg"))[:2]

@@ -4,6 +4,7 @@ results/*.jsonl
 results/demo_cache/
 __pycache__/
 *.pyc
-.env
 .pytest_cache/
 .venv/
+config.bat
+node_modules
