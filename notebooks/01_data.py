@@ -79,8 +79,6 @@ def _(btn, data_root, mo):
     _m = data_root() / "manifest.csv"
     if _m.exists():
         import pandas as pd
-import utils.transport
-import utils.session
         _df = pd.read_csv(_m)
         view = mo.vstack([mo.md(f"**manifest.csv** — {len(_df)} clips"), mo.ui.table(_df.head(200), page_size=10)])
         _imgs = sorted((data_root() / "review").glob("empties_contact_sheet_*.jpg"))[:2]
